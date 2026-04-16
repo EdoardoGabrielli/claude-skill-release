@@ -45,6 +45,12 @@ if [ "$ORIG_VIS" != "PUBLIC" ]; then
     gh api -X PATCH "repos/$REPO" \
         -f "visibility=public" \
         >/dev/null
+    # GitHub needs a few seconds to propagate the visibility change
+    # across its infrastructure. Without this delay, CI runners that
+    # start immediately after a push may fail to checkout because the
+    # repo isn't yet reachable as public.
+    echo "[with_public_ci] waiting 10s for visibility propagation..."
+    sleep 10
 fi
 
 echo "[with_public_ci] running: $*"
